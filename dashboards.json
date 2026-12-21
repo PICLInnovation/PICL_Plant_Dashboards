@@ -126,24 +126,6 @@
         "Inventory"
       ],
       "kpis": []
-    },
-    {
-      "id": "doctalk",
-      "title": "DocTalk Compliance Records",
-      "short": "DocTalk",
-      "color": "#a78bfa",
-      "icon": "file",
-      "group": "Compliance",
-      "sub": "Document expiry",
-      "url": "https://doctalk-access.vercel.app",
-      "desc": "Document and compliance record tracker with expiry dates.",
-      "tags": [
-        "Documents",
-        "Expiry"
-      ],
-      "kpis": [
-        "Document expiry"
-      ]
     }
   ]
 }
