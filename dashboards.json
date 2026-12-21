@@ -23,28 +23,6 @@
       "repo": "PICLInnovation/PICL_COMBINE_Manufacturing_Dashboard-"
     },
     {
-      "id": "loss",
-      "title": "Motor Assembly Loss Analysis",
-      "short": "Loss Analysis",
-      "color": "#6366f1",
-      "icon": "chart",
-      "group": "Production",
-      "sub": "Man-hour loss",
-      "url": "https://piclinnovation.github.io/PICL_Loss_Dashboard-/",
-      "desc": "Man-hour losses, production plan vs actual and efficiency for assembly lines.",
-      "tags": [
-        "Loss",
-        "Plan vs actual",
-        "Efficiency"
-      ],
-      "kpis": [
-        "Man-hour loss",
-        "Plan vs actual",
-        "Efficiency"
-      ],
-      "repo": "PICLInnovation/PICL_Loss_Dashboard-"
-    },
-    {
       "id": "cost",
       "title": "Per Motor Cost",
       "short": "Cost",
