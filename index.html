@@ -401,6 +401,17 @@ html.lite .scene *,html.lite .scene{animation:none!important}
 :root[data-theme="light"] .slide .pill b{color:#0f172a}
 :root[data-theme="light"] .scrim{background:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,.15) 100%)}
 
+
+/* smooth rotating tagline (replaces typewriter) */
+.type{position:relative;height:1.7em;overflow:hidden;min-height:0}
+.tl{position:absolute;left:0;top:0;display:flex;align-items:center;white-space:nowrap;opacity:0;transform:translateY(70%);filter:blur(5px);
+  transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1),filter .8s cubic-bezier(.2,.8,.2,1)}
+.tl::before{content:"";flex:0 0 auto;width:22px;height:2px;margin-right:12px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1) .15s}
+.tl.on{opacity:1;transform:none;filter:none}
+.tl.on::before{transform:scaleX(1)}
+.tl.out{opacity:0;transform:translateY(-70%);filter:blur(5px)}
+
+html.lite .tl{filter:none!important}
 /* ---------- LITE mode (TVs / weak devices): same layout, fewer effects ---------- */
 html.lite .blob,html.lite .backdrop::after,html.lite .splash{display:none!important}
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -741,7 +752,7 @@ function homeHTML(){
     <div class="hero">
       <div>
         <h2><span class="ln">${greet}${name}</span><br><span class="ln d2 grad">${esc(CONFIG.title)}</span></h2>
-        <div class="type"><span id="typed"></span><span class="caret"></span></div>
+        <div class="type" id="typed" aria-live="polite"></div>
       </div>
       <div class="clock"><div class="t"><span id="hh">--</span><span class="sep"><i></i><i></i></span><span id="mm">--</span><small id="ap"></small></div><div class="d">${dt}</div></div>
     </div>
@@ -864,13 +875,15 @@ function buildHome(){
   const fl=$("#flt"); if(fl) fl.oninput=()=>{const q=fl.value.toLowerCase();document.querySelectorAll(".card").forEach(c=>{const d=D.find(x=>x.id===c.dataset.id);c.style.display=(d.title+" "+(d.tags||[]).join(" ")).toLowerCase().includes(q)?"":"none"})};
   tickClock(); typeLoop(); initHero(); loadUpdated();
 }
-let ti=0,ci=0,del=false,tm;
 function typeLoop(){
-  clearTimeout(tm); const el=$("#typed"); if(!el) return;
-  const s=msgs[ti]; el.textContent=s.slice(0,ci);
-  let sp=del?22:46;
-  if(!del&&ci===s.length){del=true;sp=1800}else if(del&&ci===0){del=false;ti=(ti+1)%msgs.length;sp=350}else ci+=del?-1:1;
-  tm=setTimeout(typeLoop,PERF.lite?3000:sp); if(PERF.lite){el.textContent=msgs[ti];ti=(ti+1)%msgs.length}
+  const box=$("#typed"); if(!box) return; clearInterval(window._tl);
+  box.innerHTML=msgs.map((m,i)=>`<span class="tl${i===0?" on":""}">${esc(m)}</span>`).join("");
+  const els=[...box.children]; let i=0;
+  if(els.length<2) return;
+  window._tl=setInterval(()=>{
+    const o=els[i]; o.classList.remove("on"); o.classList.add("out"); setTimeout(()=>o.classList.remove("out"),800);
+    i=(i+1)%els.length; els[i].classList.add("on");
+  },4000);
 }
 function tickClock(){
   const n=new Date(), h=n.getHours(), hh=$("#hh"); if(!hh) return;
