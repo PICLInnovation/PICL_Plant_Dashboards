@@ -394,6 +394,13 @@ html.lite .side::before{display:none}
 @media (max-width:760px){.slide{min-height:470px}.scene{height:110px;bottom:46px}.slidein{padding:16px 16px 0}}
 html.lite .scene *,html.lite .scene{animation:none!important}
 
+
+/* banner follows the light theme */
+:root[data-theme="light"] .slide{--accent:#0e7490;--accent2:#1d4ed8;--text:#0f172a;--mute:#475569;--line:rgba(15,23,42,.10);background:linear-gradient(135deg,#ffffff 0%,#e9f1fb 100%);border-color:rgba(15,23,42,.10)}
+:root[data-theme="light"] .slide .pill{background:#fff;border-color:rgba(15,23,42,.12);color:#475569}
+:root[data-theme="light"] .slide .pill b{color:#0f172a}
+:root[data-theme="light"] .scrim{background:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.55) 55%,rgba(255,255,255,.15) 100%)}
+
 /* ---------- LITE mode (TVs / weak devices): same layout, fewer effects ---------- */
 html.lite .blob,html.lite .backdrop::after,html.lite .splash{display:none!important}
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
