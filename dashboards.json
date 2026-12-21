@@ -1,0 +1,171 @@
+{
+  "dashboards": [
+    {
+      "id": "manufacturing",
+      "title": "Manufacturing Performance",
+      "short": "Manufacturing",
+      "color": "#3b82f6",
+      "icon": "factory",
+      "group": "Production",
+      "sub": "Shift · Line",
+      "url": "https://piclinnovation.github.io/PICL_COMBINE_Manufacturing_Dashboard-/",
+      "desc": "Daily shop-floor review and leadership trends by date, shift and line.",
+      "tags": [
+        "Production",
+        "Shift",
+        "Line"
+      ],
+      "kpis": [
+        "Production",
+        "Shift-wise",
+        "Line-wise"
+      ],
+      "repo": "PICLInnovation/PICL_COMBINE_Manufacturing_Dashboard-"
+    },
+    {
+      "id": "loss",
+      "title": "Motor Assembly Loss Analysis",
+      "short": "Loss Analysis",
+      "color": "#6366f1",
+      "icon": "chart",
+      "group": "Production",
+      "sub": "Man-hour loss",
+      "url": "https://piclinnovation.github.io/PICL_Loss_Dashboard-/",
+      "desc": "Man-hour losses, production plan vs actual and efficiency for assembly lines.",
+      "tags": [
+        "Loss",
+        "Plan vs actual",
+        "Efficiency"
+      ],
+      "kpis": [
+        "Man-hour loss",
+        "Plan vs actual",
+        "Efficiency"
+      ],
+      "repo": "PICLInnovation/PICL_Loss_Dashboard-"
+    },
+    {
+      "id": "cost",
+      "title": "Per Motor Cost",
+      "short": "Cost",
+      "color": "#14b8a6",
+      "icon": "coin",
+      "group": "Finance",
+      "sub": "Cost per motor",
+      "url": "https://piclinnovation.github.io/Manufacturing_Cost_Overview/",
+      "desc": "Per-motor operational cost and power & fuel cost by frame and department.",
+      "tags": [
+        "Cost",
+        "P&F",
+        "Frame"
+      ],
+      "kpis": [
+        "Per-motor cost",
+        "P&F cost",
+        "Frame-wise",
+        "Department-wise"
+      ],
+      "repo": "PICLInnovation/Manufacturing_Cost_Overview"
+    },
+    {
+      "id": "maintenance",
+      "title": "Maintenance (TPM)",
+      "short": "Maintenance",
+      "color": "#f59e0b",
+      "icon": "wrench",
+      "group": "Reliability",
+      "sub": "Shop floor TPM",
+      "url": "https://piclinnovation.github.io/PICL_Maintanance_Dashboard/",
+      "desc": "Total productive maintenance review by date range, shift, line and trend.",
+      "tags": [
+        "TPM",
+        "Shift",
+        "Line"
+      ],
+      "kpis": [
+        "TPM review",
+        "Shift-wise",
+        "Line-wise"
+      ],
+      "repo": "PICLInnovation/PICL_Maintanance_Dashboard"
+    },
+    {
+      "id": "utility",
+      "title": "Utility & Electricity",
+      "short": "Utility",
+      "color": "#eab308",
+      "icon": "bolt",
+      "group": "Energy",
+      "sub": "Electricity · Water",
+      "url": "https://piclinnovation.github.io/PICL-India-Maintenance_Utility_Dashboard/",
+      "desc": "Electricity, solar, DG, gas, diesel and water use for the plant.",
+      "tags": [
+        "Electricity",
+        "Solar",
+        "Water"
+      ],
+      "kpis": [
+        "Electricity",
+        "Solar",
+        "DG",
+        "Gas",
+        "Diesel",
+        "Water"
+      ],
+      "repo": "PICLInnovation/PICL-India-Maintenance_Utility_Dashboard"
+    },
+    {
+      "id": "manpower",
+      "title": "Manpower Monitoring",
+      "short": "Manpower",
+      "color": "#ec4899",
+      "icon": "users",
+      "group": "People",
+      "sub": "Attendance",
+      "url": "https://piclinnovation.github.io/Manpower_Dashboard/",
+      "desc": "Staff attendance and punctuality by section.",
+      "tags": [
+        "Attendance",
+        "Punctuality"
+      ],
+      "kpis": [
+        "Attendance",
+        "Punctuality"
+      ],
+      "repo": "PICLInnovation/Manpower_Dashboard"
+    },
+    {
+      "id": "inventory",
+      "title": "Inventory",
+      "short": "Inventory",
+      "color": "#f97316",
+      "icon": "box",
+      "group": "Inventory",
+      "sub": "Stock",
+      "url": "https://picl-inventory-dashboard.vercel.app",
+      "desc": "Inventory dashboard hosted on Vercel.",
+      "tags": [
+        "Inventory"
+      ],
+      "kpis": []
+    },
+    {
+      "id": "doctalk",
+      "title": "DocTalk Compliance Records",
+      "short": "DocTalk",
+      "color": "#a78bfa",
+      "icon": "file",
+      "group": "Compliance",
+      "sub": "Document expiry",
+      "url": "https://doctalk-access.vercel.app",
+      "desc": "Document and compliance record tracker with expiry dates.",
+      "tags": [
+        "Documents",
+        "Expiry"
+      ],
+      "kpis": [
+        "Document expiry"
+      ]
+    }
+  ]
+}
