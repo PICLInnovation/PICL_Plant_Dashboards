@@ -20,4 +20,4 @@ Icons: factory, wrench, gauge, bolt, coin, users, box, file, chart, shield.
 
 ## Home banner video
 Put your plant footage next to `index.html` as `workflow.mp4` (muted loop, about 1080p, under 15 MB).
-Without it, an animated production line is shown.
+Without it, the banner is just the greeting.

@@ -362,9 +362,11 @@ html.lite .side::before{display:none}
 
 /* ---------- home banner (video / animated production line) ---------- */
 .slide{--accent:#22b8cf;--accent2:#3b82f6;--text:#e8eef9;--mute:#9fb0c9;--line:rgba(255,255,255,.12);
-  position:relative;margin-top:14px;border-radius:20px;overflow:hidden;border:1px solid var(--line2);min-height:400px;background:radial-gradient(900px 300px at 70% 110%,#10233f,#07101d);color:var(--text);isolation:isolate;box-shadow:var(--shadow)}
+  position:relative;margin-top:14px;border-radius:20px;overflow:hidden;border:1px solid var(--line2);min-height:0;background:radial-gradient(900px 300px at 70% 110%,#10233f,#07101d);color:var(--text);isolation:isolate;box-shadow:var(--shadow)}
 .slide>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s;z-index:0}
 .slide>video.on{opacity:1}
+.slide.hasvideo{min-height:380px}
+.slidein{padding-bottom:22px!important}
 .scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,16,29,.9) 0%,rgba(7,16,29,.55) 50%,rgba(7,16,29,.2) 100%),linear-gradient(0deg,rgba(7,16,29,.85) 0%,transparent 55%)}
 .slidein{position:relative;z-index:3;padding:20px 26px 0}
 .slide .pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#b6c3da}.slide .pill b{color:#fff}
@@ -764,7 +766,7 @@ const name=CONFIG.greetingName?", "+esc(CONFIG.greetingName):"";
 function homeHTML(){
   const dt=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `<div class="home" style="height:100%"><div class="wrap">
-    <section class="slide" id="slide"><div class="scrim"></div>${sceneHTML()}<div class="slidein">
+    <section class="slide" id="slide"><div class="scrim"></div><div class="slidein">
     <div class="eyebrow">
       <span class="pill"><span class="dot ${hr<6||hr>=20?"night":""}"></span><b>${esc(CONFIG.company)}</b> · ${hr<6||hr>=20?"Night":"Day"} shift</span>
       <span class="pill">${D.length} dashboards</span>
@@ -776,7 +778,7 @@ function homeHTML(){
       </div>
       <div class="clock"><div class="t"><span id="hh">--</span><span class="sep"><i></i><i></i></span><span id="mm">--</span><small id="ap"></small></div><div class="d">${dt}</div></div>
     </div>
-    </div>${stagesHTML()}</section>
+    </div></section>
     <div class="kpis" id="summary">
       <div class="kpi" style="--k:var(--accent2);--i:0"><div class="l">Total dashboards</div><div class="row"><div class="n" data-count="${D.length}">${D.length}</div></div><div class="dl fl">${D.filter(d=>d.url).length} linked · ${D.filter(d=>!d.url).length} pending</div></div>
       <div class="kpi" style="--k:var(--accent);--i:1"><div class="l">KPIs covered</div><div class="row"><div class="n" data-count="${D.reduce((a,d)=>a+(d.kpis||[]).length,0)}">${D.reduce((a,d)=>a+(d.kpis||[]).length,0)}</div></div><div class="dl fl">across ${D.length} dashboard${D.length===1?"":"s"}</div></div>
