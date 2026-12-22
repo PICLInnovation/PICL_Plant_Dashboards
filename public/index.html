@@ -652,12 +652,13 @@ async function manageUsers(){
   let list;try{list=(await api("list")).users}catch(e){b.textContent=errText(e);return}
   const rank={active:0,blocked:1};list.sort((a,c)=>rank[a.status]-rank[c.status]||String(a.name).localeCompare(c.name));
   const opt=(v,cur,t)=>`<option value="${v}" ${v===cur?"selected":""}>${t}</option>`;
-  b.innerHTML=list.map(u=>{const self=u.id===ME.id||u.owner;return `<div class="ucard" data-u="${esc(u.id)}">
+  b.innerHTML='<button class="pri" id="mAdd">+ Create user</button>'+list.map(u=>{const self=u.id===ME.id||u.owner;return `<div class="ucard" data-u="${esc(u.id)}">
     <div><b>${esc(u.name)}</b> ${self?'<span class="tagp">You</span>':""}<small>${esc(u.email)} · ${esc(u.department||"-")}</small></div>
     <div class="uctl"><select aria-label="Role" data-role ${self?"disabled":""}>${opt("user",u.role,"User")}${opt("admin",u.role,"Admin")}</select>
       <select aria-label="Status" data-status ${self?"disabled":""}>${opt("active",u.status,"Active")}${opt("blocked",u.status,"Blocked")}</select>
       ${self?"":'<input type="text" data-pass placeholder="New password (optional)" autocomplete="off"><button class="pri" data-save>Save</button>'}<span class="msg" role="status"></span></div>
     <div class="checks">${u.role==="admin"?"<span>Admins see all dashboards.</span>":ALL.map(d=>`<label><input type="checkbox" value="${esc(d.id)}" ${(u.dashboards||[]).includes(d.id)?"checked":""}>${esc(d.short||d.title)}</label>`).join("")}</div></div>`}).join("");
+  $("#mAdd").onclick=createUser;
   b.querySelectorAll("[data-save]").forEach(btn=>btn.onclick=async()=>{
     const c=btn.closest(".ucard"),m=$(".msg",c),role=$("[data-role]",c).value;
     const patch={role,status:$("[data-status]",c).value,password:$("[data-pass]",c).value};
