@@ -76,6 +76,23 @@ svg{display:block}
 .dfoot{flex:0 0 auto;margin:8px 14px 14px;padding:8px;border-radius:16px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;white-space:nowrap}
 .dfoot .bub{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;flex:0 0 auto}
 .dfoot .tx{display:flex;flex-direction:column;line-height:1.2} .dfoot .tx b{font-size:12px;color:#fff} .dfoot .tx small{font-size:10.5px;color:#9fb0e6}
+.dfoot .help{display:flex;align-items:center;gap:10px;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:12px;min-width:0}
+.hdlg{width:min(360px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:linear-gradient(165deg,#22348a,#0d1433 70%);color:#fff;box-shadow:0 30px 70px rgba(5,10,35,.5);text-align:center}
+.hdlg[open]{animation:hpop .25s ease-out}
+.hdlg::backdrop{background:rgba(8,13,34,.55);backdrop-filter:blur(3px)}
+.hdlg .in{position:relative;padding:28px 24px 24px}
+.hdlg .x{position:absolute;right:12px;top:12px;width:32px;height:32px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer}
+.hdlg .hi{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#4f6ef7,#35c2d6)}
+.hdlg .hi .ic{width:30px;height:30px}
+.hdlg h2{margin:0;font-size:20px}
+.hdlg p{margin:6px 0 18px;font-size:13px;color:#b5c1ea}
+.hdlg .mail{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:14px;background:rgba(255,255,255,.08);text-align:left}
+.hdlg .mail span{flex:1;min-width:0}
+.hdlg .mail small{display:block;font-size:11px;color:#9fb0e6}
+.hdlg .mail b{font-size:14px;font-weight:600;user-select:all;overflow-wrap:anywhere}
+.hdlg .copy{border:0;border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:12px;cursor:pointer}
+.hdlg .send{display:block;margin-top:12px;padding:12px;border-radius:14px;background:#fff;color:#14205a;font-weight:700;font-size:14px;text-decoration:none}
+@keyframes hpop{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .dfoot .pinb{margin-left:auto;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:#b5c1ea;display:grid;place-items:center}
 .dfoot .pinb:hover{background:rgba(255,255,255,.1);color:#fff} .dfoot .pinb[aria-pressed="true"]{color:#7dd3fc}
 .scrim{display:none}
@@ -461,8 +478,8 @@ kbd{font:600 10.5px var(--font);padding:3px 8px;border-radius:8px;background:var
       <button class="dbrand" id="dbrand" aria-label="Home"><span class="logo" id="logo"></span><span class="t"><b id="rT"></b><small id="rS"></small></span></button>
       <nav class="dnav" id="dnav"></nav>
       <div class="dfoot">
-        <span class="bub"><svg class="ic" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg></span>
-        <span class="tx"><b>Need help?</b><small>Talk to our support team</small></span>
+        <button type="button" class="help" id="helpBtn" aria-haspopup="dialog" aria-label="Need help?"><span class="bub"><svg class="ic" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg></span>
+        <span class="tx"><b>Need help?</b><small>Talk to our support team</small></span></button>
         <button class="pinb" id="pinb" aria-pressed="false" aria-label="Pin menu" title="Pin menu"><svg class="ic" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg></button>
       </div>
     </aside>
@@ -485,6 +502,16 @@ kbd{font:600 10.5px var(--font);padding:3px 8px;border-radius:8px;background:var
   </div>
 </div>
 
+<dialog class="hdlg" id="helpDlg" aria-labelledby="helpT">
+  <div class="in">
+    <button type="button" class="x" id="helpX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="hi"><svg class="ic" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg></div>
+    <h2 id="helpT">Need help?</h2>
+    <p>Write to us about login, access or any dashboard problem.</p>
+    <div class="mail"><span><small>Support email</small><b>mes@piclindia.com</b></span><button type="button" class="copy" id="helpCopy">Copy</button></div>
+    <a class="send" href="mailto:mes@piclindia.com?subject=PICL%20Plant%20Dashboards%20-%20Need%20help">Send email</a>
+  </div>
+</dialog>
 <div class="kbar" id="kbar">
   <span class="label" id="kLabel"></span>
   <button id="kPrev" aria-label="Previous"><svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -611,6 +638,12 @@ function ditem(v,label){
 }
 dnav.appendChild(ditem(views[0],"Home"));
 const groups=[];D.forEach(d=>{const g=d.group||"Dashboards";let o=groups.find(x=>x.n===g);if(!o)groups.push(o={n:g,items:[]});o.items.push(d)});
+/* help card */
+(function(){const d=$("#helpDlg"),c=$("#helpCopy");
+$("#helpBtn").onclick=()=>{c.textContent="Copy";d.showModal()};
+$("#helpX").onclick=()=>d.close();
+d.onclick=e=>{if(e.target===d)d.close()};
+c.onclick=async()=>{try{await navigator.clipboard.writeText("mes@piclindia.com");c.textContent="Copied"}catch(e){getSelection().selectAllChildren(d.querySelector(".mail b"));c.textContent="Press Ctrl+C"}}})();
 const dw=$("#dockwrap");let pinned=store.get("picl3_pin",innerWidth>=1280);
 function setPin(v){pinned=v;dw.classList.toggle("pinned",v);$("#pinb").setAttribute("aria-pressed",v);store.set("picl3_pin",v)}
 $("#pinb").onclick=()=>setPin(!pinned);setPin(pinned);
