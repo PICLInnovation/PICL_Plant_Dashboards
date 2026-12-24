@@ -2,8 +2,8 @@
   "dashboards": [
     {
       "id": "manufacturing",
-      "title": "Manufacturing Performance",
-      "short": "Manufacturing",
+      "title": "Production Performance",
+      "short": "Production",
       "color": "#3b82f6",
       "icon": "factory",
       "group": "Production",
@@ -24,8 +24,8 @@
     },
     {
       "id": "cost",
-      "title": "Per Motor Cost",
-      "short": "Cost",
+      "title": "Manufacturing Cost",
+      "short": "Manufacturing Cost",
       "color": "#14b8a6",
       "icon": "coin",
       "group": "Finance",
@@ -69,7 +69,7 @@
     },
     {
       "id": "utility",
-      "title": "Utility & Electricity",
+      "title": "Utility",
       "short": "Utility",
       "color": "#eab308",
       "icon": "bolt",
@@ -114,8 +114,8 @@
     },
     {
       "id": "inventory",
-      "title": "Inventory",
-      "short": "Inventory",
+      "title": "Inventory Pulse",
+      "short": "Inventory Pulse",
       "color": "#f97316",
       "icon": "box",
       "group": "Inventory",
