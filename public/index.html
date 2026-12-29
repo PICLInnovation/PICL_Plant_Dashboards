@@ -499,6 +499,10 @@ body.kiosk .app .top{display:flex}
 .uctl select,.uctl input{height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--text)}
 .checks{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px}
 .checks label{display:flex;gap:6px;align-items:center}
+#mAdd{flex:none;min-height:38px}
+.ugroup{display:flex;flex-direction:column;gap:6px}
+.units{display:flex;gap:12px;padding-left:22px}
+.units input:disabled+*,.units label:has(input:disabled){opacity:.45}
 .tagp{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--hover);color:var(--brand)}
 @media (max-width:820px){.login{grid-template-columns:1fr;align-content:start}.lside{padding:24px;gap:14px}.lart,.lfoot{display:none}}
 .mform{display:flex;flex-direction:column;gap:12px}.mform fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.mform legend{font-size:12px;font-weight:600;color:var(--mute);padding:0 4px}
@@ -720,6 +724,13 @@ $("#mPass").onclick=async()=>{
   b.innerHTML='<label class="fld">Current password<input type="password" id="p0"></label><label class="fld">New password (8+ characters)<input type="password" id="p1"></label><button class="pri" id="psave">Save password</button><div class="msg" id="pmsg"></div>';
   $("#psave").onclick=async()=>{const m=$("#pmsg");m.classList.remove("ok");if($("#p1").value.length<8)return m.textContent="New password needs 8 characters.";try{await api("password",{old:$("#p0").value,next:$("#p1").value});m.classList.add("ok");m.textContent="Password changed."}catch(e){m.textContent=errText(e)}};
 };
+/* dashboard checkboxes; a dashboard with departments gets one extra box per department */
+const dashChecks=u=>ALL.map(d=>{const on=u&&(u.dashboards||[]).includes(d.id);
+  const box=`<label><input type="checkbox" data-dash value="${esc(d.id)}" ${on?"checked":""}>${esc(d.short||d.title)}</label>`;
+  if(!d.units)return box;
+  return `<div class="ugroup">${box}<span class="units">${d.units.map(x=>`<label><input type="checkbox" data-unit value="${esc(x)}" ${!u||(u.units||d.units).includes(x)?"checked":""}>${esc(x)}</label>`).join("")}</span></div>`}).join("");
+const picked=(el,attr)=>[...el.querySelectorAll(`input[${attr}]:checked`)].map(i=>i.value);
+function wireUnits(el){el.querySelectorAll(".ugroup").forEach(g=>{const main=g.querySelector("[data-dash]"),sync=()=>g.querySelectorAll("[data-unit]").forEach(i=>i.disabled=!main.checked);main.onchange=sync;sync()})}
 async function manageUsers(){
   openModal("Manage users");const b=$("#mbody");b.textContent="Loading…";
   let list;try{list=(await api("list")).users}catch(e){b.textContent=errText(e);return}
@@ -730,12 +741,13 @@ async function manageUsers(){
     <div class="uctl"><select aria-label="Role" data-role ${self?"disabled":""}>${opt("user",u.role,"User")}${opt("admin",u.role,"Admin")}</select>
       <select aria-label="Status" data-status ${self?"disabled":""}>${opt("active",u.status,"Active")}${opt("blocked",u.status,"Blocked")}</select>
       ${self?"":'<input type="text" data-pass placeholder="New password (optional)" autocomplete="off"><button class="pri" data-save>Save</button>'}<span class="msg" role="status"></span></div>
-    <div class="checks">${u.role==="admin"?"<span>Admins see all dashboards.</span>":ALL.map(d=>`<label><input type="checkbox" value="${esc(d.id)}" ${(u.dashboards||[]).includes(d.id)?"checked":""}>${esc(d.short||d.title)}</label>`).join("")}</div></div>`}).join("");
+    <div class="checks">${u.role==="admin"?"<span>Admins see all dashboards.</span>":dashChecks(u)}</div></div>`}).join("");
   $("#mAdd").onclick=createUser;
+  wireUnits(b);
   b.querySelectorAll("[data-save]").forEach(btn=>btn.onclick=async()=>{
     const c=btn.closest(".ucard"),m=$(".msg",c),role=$("[data-role]",c).value;
     const patch={role,status:$("[data-status]",c).value,password:$("[data-pass]",c).value};
-    if($(".checks input",c))patch.dashboards=[...c.querySelectorAll(".checks input:checked")].map(i=>i.value);
+    if($(".checks input",c)){patch.dashboards=picked(c,"data-dash");patch.units=picked(c,"data-unit")}
     try{await api("update",{...patch,id:c.dataset.u});$("[data-pass]",c).value="";m.classList.add("ok");m.textContent="Saved"}catch(e){m.classList.remove("ok");m.textContent=errText(e)}
   });
 }
@@ -747,19 +759,20 @@ function createUser(){
     <label class="fld">Email<input id="cemail" type="email" required autocomplete="off"></label>
     <label class="fld">Temporary password (8+ characters)<input id="cpass" type="text" minlength="8" required autocomplete="off"></label>
     <label class="fld">Role<select id="crole"><option value="user">User</option><option value="admin">Admin</option></select></label>
-    <fieldset class="checks" id="cdash"><legend>Dashboards this user can open</legend>${ALL.map(d=>`<label><input type="checkbox" value="${esc(d.id)}">${esc(d.short||d.title)}</label>`).join("")}</fieldset>
+    <fieldset class="checks" id="cdash"><legend>Dashboards this user can open</legend>${dashChecks()}</fieldset>
     <button class="pri" id="cgo">Create user</button><div class="msg" id="cmsg" role="status"></div></form>`;
   $("#crole").onchange=e=>$("#cdash").hidden=e.target.value==="admin";
   $("#cform").onsubmit=async e=>{
     e.preventDefault();const m=$("#cmsg"),btn=$("#cgo");m.classList.remove("ok");m.textContent="";
     const d={name:$("#cname").value.trim(),dept:$("#cdept").value.trim(),email:$("#cemail").value.trim(),pass:$("#cpass").value,role:$("#crole").value};
     if(!d.name||!d.dept)return m.textContent="Enter name and department.";
-    d.dashboards=d.role==="admin"?[]:[...$("#cdash").querySelectorAll("input:checked")].map(i=>i.value);
+    d.dashboards=d.role==="admin"?[]:picked($("#cdash"),"data-dash");
     btn.disabled=true;
-    try{await api("create",{name:d.name,department:d.dept,email:d.email,password:d.pass,role:d.role,dashboards:d.dashboards});$("#cform").reset();$("#cdash").hidden=false;m.classList.add("ok");m.textContent=`${d.name} created. Share the email and temporary password with them.`}
+    try{await api("create",{name:d.name,department:d.dept,email:d.email,password:d.pass,role:d.role,dashboards:d.dashboards,units:picked($("#cdash"),"data-unit")});$("#cform").reset();wireUnits($("#cdash"));$("#cdash").hidden=false;m.classList.add("ok");m.textContent=`${d.name} created. Share the email and temporary password with them.`}
     catch(err){m.textContent=errText(err)}
     btn.disabled=false;
   };
+  wireUnits($("#cdash"));
   $("#cname").focus();
 }
 if(isAdmin){

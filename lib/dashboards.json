@@ -20,7 +20,11 @@
         "Shift-wise",
         "Line-wise"
       ],
-      "repo": "PICLInnovation/PICL_COMBINE_Manufacturing_Dashboard-"
+      "repo": "PICLInnovation/PICL_COMBINE_Manufacturing_Dashboard-",
+      "units": [
+        "PSC",
+        "BLDC"
+      ]
     },
     {
       "id": "cost",

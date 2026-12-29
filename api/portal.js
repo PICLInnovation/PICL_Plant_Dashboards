@@ -8,6 +8,12 @@ const USERS = 'portal/users.json', SECRET = 'portal/secret.json', FAILS = 'porta
 const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || '');
 const DASH = config.dashboards;
+export const PRODUCTION = DASH.find((d) => d.units);
+/* departments of the Production dashboard this user may see; users saved before this option keep both */
+export function allowedUnits(u) {
+  if (u.role === 'admin') return PRODUCTION.units;
+  return u.dashboards.includes(PRODUCTION.id) ? PRODUCTION.units.filter((x) => (u.units || PRODUCTION.units).includes(x)) : [];
+}
 
 class Fail extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const reply = (data, status = 200, cookie) => Response.json(data, {
@@ -54,7 +60,7 @@ const owner = () => ({ id: 'owner', name: process.env.ADMIN_NAME || 'Admin', ema
   role: 'admin', status: 'active', dashboards: [], owner: true });
 const clean = ({ hash, v, ...u }) => u;
 
-async function session(req) {
+export async function session(req) {
   const raw = /(?:^|;\s*)picl_s=([^;]+)/.exec(req.headers.get('cookie') || '')?.[1];
   if (!raw) return null;
   const [body, mac] = raw.split('.'), key = await secret();
@@ -75,6 +81,19 @@ const text = (s, n = 100) => String(s ?? '').trim().slice(0, n);
 const password = (s) => { const p = String(s ?? ''); if (p.length < 8 || p.length > 200) throw new Fail(400, 'Password needs 8 to 200 characters.'); return p; };
 const role = (r) => (r === 'admin' ? 'admin' : 'user');
 const picks = (l) => (Array.isArray(l) ? DASH.map((d) => d.id).filter((id) => l.includes(id)) : []);
+
+const unitPicks = (l) => (Array.isArray(l) ? PRODUCTION.units.filter((x) => l.includes(x)) : PRODUCTION.units);
+function needUnit(u) {
+  if (u.role === 'user' && u.dashboards.includes(PRODUCTION.id) && u.units && !u.units.length)
+    throw new Fail(400, `Choose PSC or BLDC for ${PRODUCTION.title}.`);
+}
+/* a user limited to one department gets the filtered page, and not the address of the full one */
+function visible(me) {
+  if (me.role === 'admin') return DASH;
+  const limited = allowedUnits(me).length < PRODUCTION.units.length;
+  return DASH.filter((d) => me.dashboards.includes(d.id))
+    .map((d) => (limited && d.id === PRODUCTION.id ? { ...d, url: '/api/dashboard', repo: undefined } : d));
+}
 
 const actions = {
   async login(b, req) {
@@ -102,8 +121,7 @@ const actions = {
   },
   async logout() { return reply({ ok: true }, 200, cookie('', 0)); },
   async me(b, req, me) {
-    const dashboards = me.role === 'admin' ? DASH : DASH.filter((d) => me.dashboards.includes(d.id));
-    return reply({ user: clean(me), dashboards, total: DASH.length });
+    return reply({ user: clean(me), dashboards: visible(me), total: DASH.length });
   },
   async password(b, req, me) {
     if (me.owner) throw new Fail(400, 'This password is changed in Vercel: Settings > Environment Variables > ADMIN_PASSWORD.');
@@ -116,8 +134,9 @@ const actions = {
   async list() { return reply({ users: [owner(), ...(await read(USERS, [])).data].map(clean) }); },
   async create(b) {
     const user = { id: randomUUID(), v: randomUUID(), name: text(b.name), email: text(b.email, 200).toLowerCase(),
-      department: text(b.department), role: role(b.role), status: 'active', dashboards: picks(b.dashboards), hash: hashPw(password(b.password)) };
+      department: text(b.department), role: role(b.role), status: 'active', dashboards: picks(b.dashboards), units: unitPicks(b.units), hash: hashPw(password(b.password)) };
     if (!user.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user.email)) throw new Fail(400, 'Enter a name and a valid email.');
+    needUnit(user);
     await change(USERS, [], (l) => {
       if (user.email === ADMIN_EMAIL || l.some((x) => x.email === user.email)) throw new Fail(409, 'This email already has an account.');
       return [...l, user];
@@ -132,6 +151,8 @@ const actions = {
       if (!u) throw new Fail(404, 'User not found.');
       u.role = role(b.role); u.status = b.status === 'blocked' ? 'blocked' : 'active';
       if (b.dashboards) u.dashboards = picks(b.dashboards);
+      if (b.units) u.units = unitPicks(b.units);
+      needUnit(u);
       if (newHash) { u.hash = newHash; u.v = randomUUID(); }
       return l;
     });
