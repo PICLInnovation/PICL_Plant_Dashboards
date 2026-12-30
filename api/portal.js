@@ -27,6 +27,15 @@ async function read(path, fallback) {
   if (!f) return { data: fallback, etag: null };
   return { data: JSON.parse(await new Response(f.stream).text()), etag: f.blob.etag };
 }
+/* short memory cache, so that routine session checks do not read Blob every time */
+const TTL = 5 * 60 * 1000, cache = new Map();
+async function cached(path, fallback, fresh) {
+  const hit = cache.get(path);
+  if (!fresh && hit && Date.now() - hit.at < TTL) return hit.data;
+  const { data } = await read(path, fallback);
+  cache.set(path, { data, at: Date.now() });
+  return data;
+}
 /* read, change, write; retried if someone else wrote in between */
 async function change(path, fallback, fn) {
   for (let i = 0; ; i++) {
@@ -35,6 +44,7 @@ async function change(path, fallback, fn) {
     try {
       await put(path, JSON.stringify(next), { access: 'private', addRandomSuffix: false, contentType: 'application/json',
         ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }) });
+      cache.delete(path);
       return next;
     } catch (e) { if (i >= 4) throw e; }
   }
@@ -44,13 +54,15 @@ async function change(path, fallback, fn) {
 const same = (a, b) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 const hashPw = (pw, salt = randomBytes(16).toString('hex')) => salt + ':' + scryptSync(pw, salt, 64).toString('hex');
 const okPw = (pw, stored) => same(hashPw(pw, stored.split(':')[0]), stored);
+let key;
 async function secret() {
+  if (key) return key;
   let { data } = await read(SECRET, null);
   if (!data) {
     try { await change(SECRET, null, (cur) => cur || { key: randomBytes(32).toString('hex') }); } catch {}
     ({ data } = await read(SECRET, null));
   }
-  return data.key;
+  return (key = data.key);
 }
 const sign = (text, key) => createHmac('sha256', key).update(text).digest('base64url');
 const ownerV = (key) => sign('owner:' + ADMIN_PASSWORD, key).slice(0, 16);
@@ -68,7 +80,9 @@ export async function session(req) {
   const s = JSON.parse(Buffer.from(body, 'base64url').toString());
   if (s.exp < Date.now()) return null;
   if (s.id === 'owner') return s.v === ownerV(key) ? owner() : null;
-  const u = (await read(USERS, [])).data.find((x) => x.id === s.id);
+  let u = (await cached(USERS, [])).find((x) => x.id === s.id);
+  /* a new user or a changed password may not be in the cache yet */
+  if (!u || u.v !== s.v) u = (await cached(USERS, [], true)).find((x) => x.id === s.id);
   return u && u.status === 'active' && u.v === s.v ? u : null;
 }
 async function newCookie(id, v, remember) {
