@@ -665,7 +665,7 @@ const ME=SESSION.user,isAdmin=ME.role==="admin";
 CONFIG.dashboards=SESSION.dashboards;
 const ALL=SESSION.dashboards,TOTAL=SESSION.total;
 const access=u=>JSON.stringify([u.role,u.status,u.dashboards]);
-setInterval(async()=>{try{const n=await api("me");if(access(n.user)!==access(ME))location.reload()}catch(e){if(e.status===401)location.reload()}},60000);
+setInterval(async()=>{if(document.hidden)return;try{const n=await api("me");if(access(n.user)!==access(ME))location.reload()}catch(e){if(e.status===401)location.reload()}},600000);
 const D=CONFIG.dashboards;
 const views=[{id:"home",title:"Home",short:"Home",color:"#4361ee",icon:"home"}].concat(D);
 
