@@ -840,7 +840,7 @@ function loadDash(id){
   function mount(){
     setSt(id,"loading");ld.classList.remove("hide","slow");clearTimeout(slow);slow=setTimeout(()=>ld.classList.add("slow"),8000);
     const old=$("iframe",wrap);if(old)old.remove();
-    const f=document.createElement("iframe");f.title=d.title;f.src=d.url;
+    const f=document.createElement("iframe");f.title=d.title;f.src=d.url+(d.url.includes("?")?"&":"?")+"v="+Date.now(); /* always the latest copy, never the browser's saved one */
     f.onload=()=>{clearTimeout(slow);ld.classList.add("hide");setSt(id,"live")};wrap.appendChild(f);
   }
   mount();pane.querySelector('[data-a="reload"]').onclick=mount;
