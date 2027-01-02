@@ -1,0 +1,25 @@
+{
+  "name": "PICL India Plant Dashboards",
+  "short_name": "PICL Plant",
+  "description": "Live production, cost, maintenance, utility and manpower dashboards for PICL India.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#14204f",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Production", "url": "/#manufacturing", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Manufacturing Cost", "url": "/#cost", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Maintenance", "url": "/#maintenance", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Utility", "url": "/#utility", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
