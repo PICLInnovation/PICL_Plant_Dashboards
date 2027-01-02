@@ -541,7 +541,7 @@ body.kiosk .app .top{display:flex}
       <div class="tright">
         <button type="button" class="icb hbtn" id="hUsers" aria-label="Manage users" title="Manage users" hidden><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Manage users</span></button>
         <button type="button" class="icb hbtn" id="helpBtn" aria-haspopup="dialog" aria-label="Help and support" title="Help &amp; support"><svg class="ic" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg><span>Help &amp; support</span></button>
-        <button type="button" class="icb hbtn" id="bInstall" aria-label="Install app" title="Install as app" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></button>
+        <button type="button" class="icb hbtn" id="bInstall" aria-label="Install app" title="Install as app" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Install app</span></button>
         <button class="icb" id="bTheme" aria-label="Toggle theme" title="Theme (T)"><svg class="ic moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
         <button class="icb" id="bCycle" aria-label="Auto-rotate" title="Auto-rotate (R)"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg></button>
         <button class="icb" id="bFull" aria-label="Full screen" title="Full screen (F)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -719,7 +719,7 @@ const av=$("#avatar"),um=$("#umenu"),ov=$("#ov");
 av.textContent=initials(ME.name);
 um.innerHTML=`<div class="uhead"><span class="avatar">${esc(initials(ME.name))}</span><div><b>${esc(ME.name)}</b><small>${esc(ME.email)}</small></div></div>
   <dl class="utable"><dt>Role</dt><dd><span class="tagp">${isAdmin?"ADMIN":"USER"}</span></dd><dt>Department</dt><dd>${esc(ME.department||"-")}</dd><dt>Dashboards</dt><dd>${D.length} of ${TOTAL}</dd></dl>
-  ${isAdmin?'<button id="mUsers">Manage users</button>':""}<button id="mPass">Change password</button><button id="mOut">Log out</button>`;
+  ${isAdmin?'<button id="mUsers">Manage users</button>':""}<button id="mPass">Change password</button>${matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?"":'<button id="mInstall">Install app</button>'}<button id="mOut">Log out</button>`;
 const showMenu=v=>{um.hidden=!v;av.setAttribute("aria-expanded",v)};
 av.onclick=e=>{e.stopPropagation();showMenu(um.hidden)};
 document.addEventListener("click",e=>{if(!um.hidden&&!um.contains(e.target))showMenu(false)});
@@ -1029,14 +1029,19 @@ document.addEventListener("keydown",e=>{
 (function(){
   const btn=$("#bInstall"); let evt=null;
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone;
-  addEventListener("beforeinstallprompt",e=>{e.preventDefault();evt=e;btn.hidden=false});
-  addEventListener("appinstalled",()=>{btn.hidden=true;evt=null;toast("App installed")});
-  if(ios)btn.hidden=false; /* Safari has no install prompt: show the how-to instead */
-  btn.onclick=async()=>{
-    if(evt){evt.prompt();await evt.userChoice.catch(()=>{});evt=null;btn.hidden=true}
-    else toast("Tap Share, then Add to Home Screen");
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();evt=e});
+  addEventListener("appinstalled",()=>{btn.hidden=true;const m=$("#mInstall");if(m)m.remove();evt=null;toast("App installed")});
+  btn.hidden=standalone; /* always offered in a browser, hidden only inside the installed app */
+  const how=()=>{
+    const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),android=/android/i.test(ua);
+    const steps=ios?["Open this page in <b>Safari</b>.","Tap the <b>Share</b> button (square with an arrow).","Tap <b>Add to Home Screen</b>, then <b>Add</b>."]
+      :android?["Open this page in <b>Chrome</b>.","Tap the <b>&#8942;</b> menu at the top right.","Tap <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b>."]
+      :["Use <b>Chrome</b> or <b>Edge</b>.","Click the <b>install icon</b> at the right end of the address bar, or open the <b>&#8942;</b> menu and choose <b>Install</b> (Edge: <b>Apps</b> &gt; <b>Install this site as an app</b>).","Click <b>Install</b>."];
+    openModal("Install the app",true);
+    $("#mbody").innerHTML='<ol style="line-height:1.8;padding-left:20px;margin:0 0 12px">'+steps.map(t=>"<li>"+t+"</li>").join("")+'</ol><p style="color:var(--mute);font-size:13px">It then opens full screen from your home screen or desktop and updates itself. If you do not see the option, refresh the page once and try again.</p>';
   };
+  const act=async()=>{if(evt){const e=evt;evt=null;e.prompt();await e.userChoice.catch(()=>{})}else how()};
+  btn.onclick=act;const mi=$("#mInstall");if(mi)mi.onclick=act;
   document.body.classList.toggle("is-app",standalone);
 
   if(!("serviceWorker" in navigator))return;
