@@ -27,11 +27,15 @@ async function read(path, fallback) {
   if (!f) return { data: fallback, etag: null };
   return { data: JSON.parse(await new Response(f.stream).text()), etag: f.blob.etag };
 }
-/* short memory cache, so that routine session checks do not read Blob every time */
-const TTL = 5 * 60 * 1000, cache = new Map();
+/* Memory cache, so routine session checks do not read Blob. Vercel Hobby has a monthly cap on Blob
+   operations, and every open app checks its session, so reads must be rare:
+   - the user list is re-read at most every 30 minutes per server instance (one read serves ALL users);
+   - a forced re-read (new user, changed password) is allowed at most every 15 seconds per instance.
+   A blocked user or changed access therefore takes up to 30 minutes to reach every instance. */
+const TTL = 30 * 60 * 1000, FORCE_GAP = 15 * 1000, cache = new Map();
 async function cached(path, fallback, fresh) {
   const hit = cache.get(path);
-  if (!fresh && hit && Date.now() - hit.at < TTL) return hit.data;
+  if (hit && Date.now() - hit.at < (fresh ? FORCE_GAP : TTL)) return hit.data;
   const { data } = await read(path, fallback);
   cache.set(path, { data, at: Date.now() });
   return data;

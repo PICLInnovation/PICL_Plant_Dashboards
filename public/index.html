@@ -662,7 +662,7 @@ async function requireLogin(){
   return new Promise(done=>{
     $("#lform").onsubmit=async e=>{
       e.preventDefault();const b=$("#lgo");b.disabled=true;say("");
-      try{await api("login",{email:$("#femail").value.trim(),password:$("#fpass").value,remember:$("#frem").checked});
+      try{await api("login",{email:$("#femail").value.trim(),password:$("#fpass").value,remember:$("#frem").checked||matchMedia("(display-mode: standalone)").matches});
         const s=await api("me");box.hidden=true;app.inert=false;done(s)}
       catch(err){say(errText(err))}
       b.disabled=false;
@@ -674,7 +674,7 @@ const ME=SESSION.user,isAdmin=ME.role==="admin";
 CONFIG.dashboards=SESSION.dashboards;
 const ALL=SESSION.dashboards,TOTAL=SESSION.total;
 const access=u=>JSON.stringify([u.role,u.status,u.dashboards]);
-setInterval(async()=>{if(document.hidden)return;try{const n=await api("me");if(access(n.user)!==access(ME))location.reload()}catch(e){if(e.status===401)location.reload()}},600000);
+setInterval(async()=>{if(document.hidden)return;try{const n=await api("me");if(access(n.user)!==access(ME))location.reload()}catch(e){if(e.status===401)location.reload()}},1800000);
 const D=CONFIG.dashboards;
 const views=[{id:"home",title:"Home",short:"Home",color:"#4361ee",icon:"home"}].concat(D);
 
@@ -849,7 +849,7 @@ function loadDash(id){
   function mount(){
     setSt(id,"loading");ld.classList.remove("hide","slow");clearTimeout(slow);slow=setTimeout(()=>ld.classList.add("slow"),8000);
     const old=$("iframe",wrap);if(old)old.remove();
-    const f=document.createElement("iframe");f.title=d.title;f.src=d.url+(d.url.includes("?")?"&":"?")+"v="+Date.now(); /* always the latest copy, never the browser's saved one */
+    const f=document.createElement("iframe");f.title=d.title;f.src=d.url.startsWith("/")?d.url:d.url+(d.url.includes("?")?"&":"?")+"v="+Date.now(); /* other sites: always the latest copy. Our own page revalidates by itself (cheap 304). */
     f.onload=()=>{clearTimeout(slow);ld.classList.add("hide");setSt(id,"live")};wrap.appendChild(f);
   }
   mount();pane.querySelector('[data-a="reload"]').onclick=mount;
