@@ -1,7 +1,7 @@
 /* PICL Plant Dashboards service worker.
    Rule: live data is never cached. Pages are network-first so every open shows the latest copy;
    the cache is only a fallback when the phone or PC is offline. /api/* is never touched. */
-const VERSION = 'picl-v1';
+const VERSION = 'picl-v2';
 const SHELL = ['/', '/logo.png', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest', '/offline.html'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
 
   if (req.mode === 'navigate') {                                       // the portal page: network first
     e.respondWith(
-      fetch(req, { cache: 'no-store' })
+      fetch(req, { cache: 'no-cache' }) // asks "changed?": unchanged page = tiny 304, not a full download
         .then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('/', copy)); return r; })
         .catch(() => caches.match('/').then(r => r || caches.match('/offline.html')))
     );
